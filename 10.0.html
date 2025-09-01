@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Controle de Ordens de Serviço</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: linear-gradient(135deg, #ece9e6, #ffffff);
+    }
+
+    /* Navbar */
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(90deg, #4b6cb7, #182848);
+      color: #fff;
+      padding: 15px 25px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      border-radius: 0 0 15px 15px;
+    }
+
+    .navbar .logo {
+      font-family: "Brush Script MT", cursive;
+      font-size: 30px;
+      font-weight: bold;
+      color: #ffd700;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+    }
+
+    .navbar input {
+      padding: 3px 5px;
+      border-radius: 5px;
+      border: none;
+      font-size: 13px;
+      width: 130px;
+      transition: all 0.3s ease;
+    }
+
+    .navbar input:hover {
+      box-shadow: 0 0 5px rgba(255, 215, 0, 0.7);
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+
+    /* Centralização de formulários */
+    .form-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 70vh;
+    }
+
+    form {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.2);
+      width: 300px;
+      transition: all 0.3s ease;
+    }
+
+    form:hover {
+      box-shadow: 0 0 20px rgba(0,0,0,0.3);
+    }
+
+    input, select, button {
+      padding: 10px;
+      margin: 8px 0;
+      width: 100%;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    input:focus, select:focus {
+      border-color: #4b6cb7;
+      outline: none;
+    }
+
+    button {
+      background: #4b6cb7;
+      color: #fff;
+      font-weight: bold;
+      border: none;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+
+    /* Central de ordens */
+    #serviceSection {
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 0 15px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    th, td {
+      border: 1px solid #ccc;
+      padding: 10px;
+      text-align: center;
+    }
+
+    th {
+      background: #eee;
+    }
+
+    .pago { background-color: #c8e6c9; }
+    .nao-pago { background-color: #ffcdd2; }
+    .hidden { display: none; }
+
+    #relatorios {
+      background: #fff;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 0 5px rgba(0,0,0,0.1);
+      margin-top: 20px;
+    }
+
+    /* Inputs menores */
+    #filtroData {
+      width: 130px;
+      padding: 4px;
+    }
+
+    /* Botão logout */
+    #serviceSection > button {
+      background: #ff4b5c;
+      color: #fff;
+      font-weight: bold;
+      margin-top: 15px;
+    }
+
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <div class="navbar">
+    <div class="logo">Kometa X</div>
+    <input type="date" id="filtroData">
+  </div>
+
+  <!-- Cadastro -->
+  <div id="cadastroSection" class="hidden form-container">
+    <form id="cadastroForm">
+      <h1>Criar Conta</h1>
+      <label>Nome de Usuário:</label>
+      <input type="text" id="novoUsername" required>
+      <label>Senha:</label>
+      <input type="password" id="novaSenha" required>
+      <button type="submit">Criar Conta</button>
+      <button type="button" onclick="irParaLogin()" style="background:#4b6cb7;margin-top:5px;">Já tenho conta</button>
+    </form>
+  </div>
+
+  <!-- Login -->
+  <div id="loginSection" class="hidden form-container">
+    <form id="loginForm">
+      <h1>Login</h1>
+      <label>Nome de Usuário:</label>
+      <input type="text" id="username" required>
+      <label>Senha:</label>
+      <input type="password" id="password" required>
+      <button type="submit">Entrar</button>
+      <button type="button" onclick="irParaCadastro()" style="background:#4b6cb7;margin-top:5px;">Criar novo cadastro</button>
+    </form>
+  </div>
+
+  <!-- Central de Ordens -->
+  <div id="serviceSection" class="hidden">
+    <h1>Central de Ordens de Serviço</h1>
+    <input type="text" id="pesquisa" placeholder="Pesquisar por cliente ou número da ordem...">
+
+    <form id="ordemForm">
+      <label>Nome do Cliente:</label>
+      <input type="text" id="cliente" required>
+      <label>Número da Ordem:</label>
+      <input type="text" id="numeroOrdem" required>
+      <label>Aparelho:</label>
+      <input type="text" id="aparelho" required>
+      <label>Valor (R$):</label>
+      <input type="number" id="valor" required>
+      <label>Forma de Pagamento:</label>
+      <select id="formaPagamento" required>
+        <option value="Dinheiro">Dinheiro</option>
+        <option value="Cartão">Cartão</option>
+        <option value="Pix">Pix</option>
+      </select>
+      <label>Status:</label>
+      <select id="status" required>
+        <option value="Não Pago">Não Pago</option>
+        <option value="Pago">Pago</option>
+      </select>
+      <label>Data:</label>
+      <input type="date" id="dataOrdem" required>
+      <button type="submit">Adicionar Ordem</button>
+    </form>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Número da Ordem</th>
+          <th>Cliente</th>
+          <th>Aparelho</th>
+          <th>Valor</th>
+          <th>Forma de Pagamento</th>
+          <th>Status</th>
+          <th>Data</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody id="listaOrdens"></tbody>
+    </table>
+
+    <div id="relatorios">
+      <h2>Relatórios</h2>
+      <p>Total Recebido: <span id="totalRecebido">R$ 0</span></p>
+      <p>Total a Receber: <span id="totalReceber">R$ 0</span></p>
+      <p>Por Forma de Pagamento:</p>
+      <ul id="formasPagamento"></ul>
+    </div>
+
+    <button onclick="logout()">Sair</button>
+  </div>
+
+  <script>
+    const cadastroSection = document.getElementById('cadastroSection');
+    const loginSection = document.getElementById('loginSection');
+    const serviceSection = document.getElementById('serviceSection');
+    const listaOrdens = document.getElementById('listaOrdens');
+    const ordemForm = document.getElementById('ordemForm');
+    const pesquisa = document.getElementById('pesquisa');
+    const filtroData = document.getElementById('filtroData');
+
+    let usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado')) || null;
+    let usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
+
+    window.onload = function() {
+      if (usuarioLogado) mostrarCentral();
+      else if (usuarios.length === 0) cadastroSection.classList.remove('hidden');
+      else loginSection.classList.remove('hidden');
+    }
+
+    function irParaCadastro() {
+      loginSection.classList.add('hidden');
+      cadastroSection.classList.remove('hidden');
+    }
+
+    function irParaLogin() {
+      cadastroSection.classList.add('hidden');
+      loginSection.classList.remove('hidden');
+    }
+
+    function mostrarCentral() {
+      cadastroSection.classList.add('hidden');
+      loginSection.classList.add('hidden');
+      serviceSection.classList.remove('hidden');
+      renderizarTabela();
+      atualizarRelatorios();
+    }
+
+    function salvarOrdens() {
+      localStorage.setItem('usuarios', JSON.stringify(usuarios));
+    }
+
+    function renderizarTabela(filtro = "", filtroDataValue = "") {
+      listaOrdens.innerHTML = "";
+      const usuario = usuarios.find(u => u.username === usuarioLogado.username);
+      if (!usuario || !usuario.ordens) return;
+
+      usuario.ordens
+        .filter(ordem => {
+          const atendeTexto = ordem.cliente.toLowerCase().includes(filtro.toLowerCase()) ||
+                              ordem.numeroOrdem.toLowerCase().includes(filtro.toLowerCase());
+          const atendeData = !filtroDataValue || ordem.data === filtroDataValue;
+          return atendeTexto && atendeData;
+        })
+        .forEach((ordem, index) => {
+          const tr = document.createElement('tr');
+          tr.className = ordem.status === "Pago" ? "pago" : "nao-pago";
+          tr.innerHTML = `
+            <td>${ordem.numeroOrdem}</td>
+            <td>${ordem.cliente}</td>
+            <td>${ordem.aparelho}</td>
+            <td>R$ ${ordem.valor}</td>
+            <td>${ordem.formaPagamento}</td>
+            <td>${ordem.status}</td>
+            <td>${ordem.data}</td>
+            <td>
+              <button onclick="marcarPago(${index})">Marcar Pago</button>
+              <button onclick="excluirOrdem(${index})">Excluir</button>
+            </td>
+          `;
+          listaOrdens.appendChild(tr);
+        });
+    }
+
+    pesquisa.addEventListener("input", () => renderizarTabela(pesquisa.value, filtroData.value));
+    filtroData.addEventListener("change", () => renderizarTabela(pesquisa.value, filtroData.value));
+
+    function atualizarRelatorios() {
+      const usuario = usuarios.find(u => u.username === usuarioLogado.username);
+      if (!usuario || !usuario.ordens) return;
+      let totalRecebido = 0, totalReceber = 0, formas = {};
+      usuario.ordens.forEach(ordem => {
+        if (ordem.status === "Pago") totalRecebido += parseFloat(ordem.valor);
+        else totalReceber += parseFloat(ordem.valor);
+        formas[ordem.formaPagamento] = (formas[ordem.formaPagamento] || 0) + parseFloat(ordem.valor);
+      });
+      document.getElementById("totalRecebido").innerText = "R$ " + totalRecebido.toFixed(2);
+      document.getElementById("totalReceber").innerText = "R$ " + totalReceber.toFixed(2);
+      const formasPagamento = document.getElementById("formasPagamento");
+      formasPagamento.innerHTML = "";
+      for (let forma in formas) {
+        const li = document.createElement("li");
+        li.innerText = `${forma}: R$ ${formas[forma].toFixed(2)}`;
+        formasPagamento.appendChild(li);
+      }
+    }
+
+    // Cadastro
+    document.getElementById('cadastroForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const username = document.getElementById('novoUsername').value;
+      const password = document.getElementById('novaSenha').value;
+      if (usuarios.find(u => u.username === username)) { alert("Usuário já existe!"); return; }
+      const novoUsuario = { username, password, ordens: [] };
+      usuarios.push(novoUsuario);
+      usuarioLogado = novoUsuario;
+      localStorage.setItem('usuarioLogado', JSON.stringify(usuarioLogado));
+      salvarOrdens();
+      mostrarCentral();
+    });
+
+    // Login
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      const encontrado = usuarios.find(u => u.username === username && u.password === password);
+      if (encontrado) { usuarioLogado = encontrado; localStorage.setItem('usuarioLogado', JSON.stringify(usuarioLogado)); mostrarCentral(); }
+      else { alert("Usuário ou senha incorretos!"); }
+    });
+
+    // Logout
+    function logout() {
+      localStorage.removeItem('usuarioLogado');
+      usuarioLogado = null;
+      serviceSection.classList.add('hidden');
+      loginSection.classList.remove('hidden');
+    }
+
+    // Adicionar ordem
+    ordemForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const cliente = document.getElementById('cliente').value;
+      const numeroOrdem = document.getElementById('numeroOrdem').value;
+      const aparelho = document.getElementById('aparelho').value;
+      const valor = document.getElementById('valor').value;
+      const formaPagamento = document.getElementById('formaPagamento').value;
+      const status = document.getElementById('status').value;
+      const data = document.getElementById('dataOrdem').value;
+      const usuario = usuarios.find(u => u.username === usuarioLogado.username);
+      usuario.ordens.push({ numeroOrdem, cliente, aparelho, valor, formaPagamento, status, data });
+      salvarOrdens();
+      renderizarTabela(pesquisa.value, filtroData.value);
+      atualizarRelatorios();
+      ordemForm.reset();
+    });
+
+    function marcarPago(index) {
+      const usuario = usuarios.find(u => u.username === usuarioLogado.username);
+      usuario.ordens[index].status = "Pago";
+      salvarOrdens();
+      renderizarTabela(pesquisa.value, filtroData.value);
+      atualizarRelatorios();
+    }
+
+    function excluirOrdem(index) {
+      const usuario = usuarios.find(u => u.username === usuarioLogado.username);
+      usuario.ordens.splice(index, 1);
+      salvarOrdens();
+      renderizarTabela(pesquisa.value, filtroData.value);
+      atualizarRelatorios();
+    }
+
+  </script>
+</body>
+</html>
